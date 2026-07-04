@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GourmetFlow - Pro Cooking Planner & Daily Scheduler</title>
+  <meta name="description" content="A professional-grade personal meal planner, grocery budget estimator, and interactive cooking to-do timeline tailored to your day's schedule.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Background Glows -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <!-- Main Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation / Control Panel -->
+    <aside class="app-sidebar">
+      <div class="brand-section">
+        <div class="logo-box">
+          <i class="fa-solid fa-fire-burner logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>GourmetFlow</h1>
+          <span class="badge-pro">PRO EDITION</span>
+        </div>
+      </div>
+
+      <!-- Config Wizard Form -->
+      <form id="planner-config-form" class="config-form">
+        <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Daily Setup</h2>
+        
+        <!-- Day Schedule Type -->
+        <div class="form-group">
+          <label>Today's Schedule Profile</label>
+          <div class="schedule-selector-grid">
+            <input type="radio" name="scheduleType" id="sched-busy" value="Busy">
+            <label for="sched-busy" class="sched-card">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Busy</span>
+              <small>Speed meals</small>
+            </label>
+            
+            <input type="radio" name="scheduleType" id="sched-normal" value="Normal" checked>
+            <label for="sched-normal" class="sched-card">
+              <i class="fa-solid fa-calendar-day"></i>
+              <span>Normal</span>
+              <small>Balanced prep</small>
+            </label>
+            
+            <input type="radio" name="scheduleType" id="sched-wfh" value="WFH">
+            <label for="sched-wfh" class="sched-card">
+              <i class="fa-solid fa-laptop-house"></i>
+              <span>WFH</span>
+              <small>Simmer/Prep gaps</small>
+            </label>
+            
+            <input type="radio" name="scheduleType" id="sched-leisure" value="Leisurely">
+            <label for="sched-leisure" class="sched-card">
+              <i class="fa-solid fa-mug-hot"></i>
+              <span>Leisurely</span>
+              <small>Gourmet projects</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Diet Perspective -->
+        <div class="form-group">
+          <label for="dietType"><i class="fa-solid fa-leaf"></i> Diet Perspective</label>
+          <select id="dietType" name="dietType">
+            <option value="None">Balanced / Standard</option>
+            <option value="Vegan">Vegan (Plant-Based)</option>
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Keto">Keto (High-Fat, Low-Carb)</option>
+            <option value="Gluten-free">Gluten-Free</option>
+            <option value="Low-carb">Low-Carb</option>
+          </select>
+        </div>
+
+        <!-- Calorie Goal Slider -->
+        <div class="form-group">
+          <div class="label-header">
+            <label for="calorieLimit"><i class="fa-solid fa-heart-pulse"></i> Calorie Target</label>
+            <span class="value-display" id="calorie-val">2000 kcal</span>
+          </div>
+          <input type="range" id="calorieLimit" name="calorieLimit" min="1200" max="4000" step="50" value="2000">
+        </div>
+
+        <!-- Budget Gauge Limit Slider -->
+        <div class="form-group">
+          <div class="label-header">
+            <label for="budgetLimit"><i class="fa-solid fa-wallet"></i> Daily Budget Cap</label>
+            <span class="value-display" id="budget-val">$50</span>
+          </div>
+          <input type="range" id="budgetLimit" name="budgetLimit" min="15" max="150" step="5" value="50">
+        </div>
+
+        <!-- Servings selector -->
+        <div class="form-group">
+          <label for="servings"><i class="fa-solid fa-users"></i> Household Size (Servings)</label>
+          <div class="servings-counter">
+            <button type="button" class="btn-srv" id="srv-dec">-</button>
+            <input type="number" id="servings" name="servings" value="2" min="1" max="10" readonly>
+            <button type="button" class="btn-srv" id="srv-inc">+</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-generate">
+          <span class="btn-text">Generate Plan</span>
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </button>
+      </form>
+
+      <!-- Dashboard Statistics Drawer -->
+      <div class="stats-drawer" id="stats-panel">
+        <h3 class="drawer-title">Daily Nutrition Intake</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-lbl">Protein</span>
+            <span class="stat-num text-emerald" id="macro-p">0g</span>
+            <div class="bar-bg"><div class="bar-fill bg-emerald" id="macro-p-bar" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-lbl">Carbs</span>
+            <span class="stat-num text-amber" id="macro-c">0g</span>
+            <div class="bar-bg"><div class="bar-fill bg-amber" id="macro-c-bar" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-lbl">Fat</span>
+            <span class="stat-num text-coral" id="macro-f">0g</span>
+            <div class="bar-bg"><div class="bar-fill bg-coral" id="macro-f-bar" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Top Overview Stats -->
+      <header class="app-header">
+        <div class="welcome-block">
+          <span class="today-date" id="live-date">Saturday, July 4</span>
+          <h2>My Kitchen Workspace</h2>
+        </div>
+        
+        <!-- Status Trackers Header -->
+        <div class="header-trackers">
+          <div class="tracker-ring-item">
+            <div class="ring-container">
+              <svg class="progress-ring" width="56" height="56">
+                <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="transparent" r="24" cx="28" cy="28"/>
+                <circle class="progress-ring-circle" id="calorie-ring" stroke="#10b981" stroke-width="4" fill="transparent" r="24" cx="28" cy="28" stroke-dasharray="150.79" stroke-dashoffset="150.79"/>
+              </svg>
+              <div class="ring-content">
+                <span id="tracker-calories">0</span>
+                <small>kcal</small>
+              </div>
+            </div>
+            <div class="tracker-label">Calories</div>
+          </div>
+
+          <div class="tracker-ring-item">
+            <div class="ring-container">
+              <svg class="progress-ring" width="56" height="56">
+                <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="transparent" r="24" cx="28" cy="28"/>
+                <circle class="progress-ring-circle" id="budget-ring" stroke="#f59e0b" stroke-width="4" fill="transparent" r="24" cx="28" cy="28" stroke-dasharray="150.79" stroke-dashoffset="150.79"/>
+              </svg>
+              <div class="ring-content">
+                <span id="tracker-cost">$0</span>
+              </div>
+            </div>
+            <div class="tracker-label">Total Cost</div>
+          </div>
+
+          <div class="tracker-ring-item">
+            <div class="ring-container">
+              <svg class="progress-ring" width="56" height="56">
+                <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="transparent" r="24" cx="28" cy="28"/>
+                <circle class="progress-ring-circle" id="tasks-ring" stroke="#6366f1" stroke-width="4" fill="transparent" r="24" cx="28" cy="28" stroke-dasharray="150.79" stroke-dashoffset="150.79"/>
+              </svg>
+              <div class="ring-content">
+                <span id="tracker-tasks">0%</span>
+              </div>
+            </div>
+            <div class="tracker-label">Tasks Done</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Content Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: Structured Meal Plan Board (3-Meal Cards) -->
+        <section class="grid-section meals-section">
+          <div class="section-header">
+            <h3><i class="fa-solid fa-utensils"></i> Structured Meal Plan</h3>
+            <span class="diet-label-indicator" id="diet-indicator">Balanced Diet</span>
+          </div>
+
+          <div class="meals-board">
+            
+            <!-- Breakfast Card -->
+            <div class="meal-card" id="meal-breakfast">
+              <div class="meal-time-tag">BREAKFAST</div>
+              <div class="meal-card-content">
+                <h4 class="meal-name" id="bf-name">Generate your plan</h4>
+                <div class="meal-meta-pills">
+                  <span id="bf-time"><i class="fa-regular fa-clock"></i> -- mins</span>
+                  <span id="bf-cals"><i class="fa-solid fa-fire"></i> -- kcal</span>
+                  <span id="bf-cost"><i class="fa-solid fa-tag"></i> $--</span>
+                </div>
+                <div class="meal-card-actions">
+                  <button type="button" class="btn-secondary btn-sm btn-recipe" data-meal="breakfast"><i class="fa-solid fa-list-check"></i> Cook Steps</button>
+                  <button type="button" class="btn-secondary btn-sm btn-sub" data-meal="breakfast"><i class="fa-solid fa-arrows-rotate"></i> Swap Options</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lunch Card -->
+            <div class="meal-card" id="meal-lunch">
+              <div class="meal-time-tag">LUNCH</div>
+              <div class="meal-card-content">
+                <h4 class="meal-name" id="lh-name">Generate your plan</h4>
+                <div class="meal-meta-pills">
+                  <span id="lh-time"><i class="fa-regular fa-clock"></i> -- mins</span>
+                  <span id="lh-cals"><i class="fa-solid fa-fire"></i> -- kcal</span>
+                  <span id="lh-cost"><i class="fa-solid fa-tag"></i> $--</span>
+                </div>
+                <div class="meal-card-actions">
+                  <button type="button" class="btn-secondary btn-sm btn-recipe" data-meal="lunch"><i class="fa-solid fa-list-check"></i> Cook Steps</button>
+                  <button type="button" class="btn-secondary btn-sm btn-sub" data-meal="lunch"><i class="fa-solid fa-arrows-rotate"></i> Swap Options</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dinner Card -->
+            <div class="meal-card" id="meal-dinner">
+              <div class="meal-time-tag">DINNER</div>
+              <div class="meal-card-content">
+                <h4 class="meal-name" id="dn-name">Generate your plan</h4>
+                <div class="meal-meta-pills">
+                  <span id="dn-time"><i class="fa-regular fa-clock"></i> -- mins</span>
+                  <span id="dn-cals"><i class="fa-solid fa-fire"></i> -- kcal</span>
+                  <span id="dn-cost"><i class="fa-solid fa-tag"></i> $--</span>
+                </div>
+                <div class="meal-card-actions">
+                  <button type="button" class="btn-secondary btn-sm btn-recipe" data-meal="dinner"><i class="fa-solid fa-list-check"></i> Cook Steps</button>
+                  <button type="button" class="btn-secondary btn-sm btn-sub" data-meal="dinner"><i class="fa-solid fa-arrows-rotate"></i> Swap Options</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Right: Personalized Cooking To-Do Timeline -->
+        <section class="grid-section todo-section">
+          <div class="section-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Cooking To-Do Timeline</h3>
+            <span class="schedule-label-indicator" id="schedule-indicator">Normal Day</span>
+          </div>
+          
+          <!-- Timer Overlay HUD -->
+          <div id="global-timer-bar" class="timer-hud hidden">
+            <div class="timer-hud-details">
+              <i class="fa-solid fa-hourglass-half pulsate text-indigo"></i>
+              <span id="hud-timer-name">Active Cooking Timer</span>
+              <span id="hud-timer-clock">00:00</span>
+            </div>
+            <div class="timer-hud-actions">
+              <button id="btn-hud-pause" class="btn-icon"><i class="fa-solid fa-pause"></i></button>
+              <button id="btn-hud-stop" class="btn-icon-danger"><i class="fa-solid fa-stop"></i></button>
+            </div>
+          </div>
+
+          <div class="timeline-container" id="timeline-list">
+            <!-- Timeline elements dynamically injected here -->
+            <div class="empty-state-notice">
+              <i class="fa-solid fa-calendar-check empty-state-icon"></i>
+              <p>Configure and generate a plan to populate your daily cooking timeline.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Lower Half Grid: Grocery List & Feasibility -->
+      <section class="grid-section grocery-section">
+        <div class="section-header">
+          <div class="header-left">
+            <h3><i class="fa-solid fa-basket-shopping"></i> Smart Grocery List</h3>
+            <p class="section-description">Consolidated ingredients grouped by aisle. Swap items in place to customize.</p>
+          </div>
+          <div class="grocery-actions">
+            <!-- Brand Tier Toggle -->
+            <div class="brand-tier-selector">
+              <span class="tier-label">Brand Tier:</span>
+              <div class="toggle-buttons">
+                <button type="button" class="btn-toggle active" data-tier="standard">Standard</button>
+                <button type="button" class="btn-toggle" data-tier="budget">Budget Saver</button>
+                <button type="button" class="btn-toggle" data-tier="organic">Organic/Premium</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grocery-grid-layout" id="grocery-board">
+          <!-- Grocery categories dynamically loaded -->
+          <div class="empty-state-notice w-full">
+            <i class="fa-solid fa-cart-shopping empty-state-icon"></i>
+            <p>Your grocery checklist will compile here when a meal plan is generated.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- --- MODAL & SIDE SLIDEOUT PANELS --- -->
+
+  <!-- Modal: Recipe & Step Guidance -->
+  <div class="modal-overlay hidden" id="recipe-modal">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h3 id="modal-recipe-name">Recipe Instructions</h3>
+        <button type="button" class="btn-close-modal" id="btn-close-recipe"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="modal-body">
+        <div class="recipe-nutrition-hud">
+          <div class="hud-pill"><span class="val" id="recipe-val-cals">0</span><span class="lbl">Calories</span></div>
+          <div class="hud-pill"><span class="val" id="recipe-val-p">0g</span><span class="lbl">Protein</span></div>
+          <div class="hud-pill"><span class="val" id="recipe-val-c">0g</span><span class="lbl">Carbs</span></div>
+          <div class="hud-pill"><span class="val" id="recipe-val-f">0g</span><span class="lbl">Fat</span></div>
+        </div>
+        
+        <div class="recipe-details-columns">
+          <div class="ingredients-list-panel">
+            <h4>Ingredients</h4>
+            <ul id="recipe-ingredients-ul">
+              <!-- Dynamically loaded -->
+            </ul>
+          </div>
+          <div class="steps-list-panel">
+            <h4>Instructions</h4>
+            <ol id="recipe-steps-ol">
+              <!-- Dynamically loaded -->
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slideout Drawer: Substitutions Lookups -->
+  <div class="drawer-overlay hidden" id="sub-drawer">
+    <div class="drawer-panel">
+      <header class="drawer-header">
+        <h3><i class="fa-solid fa-arrows-rotate"></i> Substitution Swapper</h3>
+        <button type="button" class="btn-close-drawer" id="btn-close-drawer"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="drawer-body">
+        <p class="drawer-intro">Select an ingredient from the recipe to substitute with healthy/dietary alternatives.</p>
+        
+        <!-- Dropdown of recipe ingredients -->
+        <div class="form-group">
+          <label for="sub-ingredient-selector">Choose Ingredient to Replace</label>
+          <select id="sub-ingredient-selector">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <div class="options-container">
+          <h4>Available Swap Alternatives</h4>
+          <div id="sub-options-list" class="sub-options-grid">
+            <!-- Dynamic substitutions injected here -->
+            <p class="no-options-warning">Select an ingredient above to view dietary substitutions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader spinner overlay -->
+  <div class="loader-overlay hidden" id="app-loader">
+    <div class="chef-spinner">
+      <i class="fa-solid fa-kitchen-set spinner-icon"></i>
+      <p id="loader-msg">Cooking up your customized menu plan...</p>
+    </div>
+  </div>
+
+  <!-- App Main Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>
